@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AudioWorklet Minimal Repro</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        padding: 2rem;
+        line-height: 1.6;
+      }
+
+      button {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        background: #f6f6f6;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        max-width: 48rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>AudioWorklet Minimal Reproduction</h1>
+    <p>
+      Click the button below to request a microphone stream, configure an
+      <code>AudioContext</code>, and load a microphone worklet. The Playwright
+      reproduction expects <code>addModule</code> to succeed.
+    </p>
+    <button id="start">Start microphone worklet</button>
+    <pre id="log"></pre>
+
+    <script type="module">
+      const logElement = document.getElementById("log");
+      const startButton = document.getElementById("start");
+
+      const log = (message) => {
+        const timestamp = new Date().toISOString();
+        const nextLine = `[${timestamp}] ${message}`;
+        console.log(nextLine);
+        logElement.textContent += `${nextLine}\n`;
+      };
+
+      async function start() {
+        startButton.disabled = true;
+
+        try {
+          log("Requesting microphone...");
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          log("Microphone permission granted");
+
+          const audioContext = new AudioContext({ sampleRate: 48000 });
+          log(`AudioContext created (sampleRate=${audioContext.sampleRate})`);
+
+          const source = audioContext.createMediaStreamSource(stream);
+          log("MediaStreamSource created");
+
+          const workletUrl = "microphone-worklet.js";
+          log(`Loading worklet module from: ${workletUrl}`);
+
+          await audioContext.audioWorklet.addModule(workletUrl);
+          log("Worklet module loaded");
+
+          const micNode = new AudioWorkletNode(
+            audioContext,
+            "microphone-processor"
+          );
+          log("AudioWorkletNode created");
+
+          micNode.port.onmessage = (event) => {
+            log(`Received ${event.data.audioSamples?.length ?? 0} samples`);
+          };
+
+          source.connect(micNode);
+          log("Connected MediaStreamSource to AudioWorkletNode");
+
+          await audioContext.resume();
+          log("AudioContext resumed");
+        } catch (error) {
+          log(`Error: ${error?.message ?? error}`);
+          console.error(error);
+        }
+      }
+
+      startButton.addEventListener("click", () => {
+        void start();
+      });
+    </script>
+  </body>
+</html>

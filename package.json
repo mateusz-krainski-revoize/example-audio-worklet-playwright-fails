@@ -1,0 +1,14 @@
+{
+  "name": "@revoize/example-playwright-fail",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Minimal reproduction showing AudioWorklet.addModule failure under Playwright",
+  "scripts": {
+    "start": "node server.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.1"
+  }
+}

@@ -1,0 +1,48 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+.pnpm-debug.log
+
+# Build / dist
+dist/
+build/
+out/
+coverage/
+
+# Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+trace.zip
+*.zip
+
+# Logs
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+
+# Editor / system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Environment variables
+.env
+.env.test
+.env.local
+.env.*.local
+
+# Misc
+*.tgz
+*.tmp
+*.temp
+
