@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
+import playwrightPkg from "@playwright/test/package.json" assert { type: "json" };
 
 const PORT = Number(process.env.PORT ?? 3300);
+
+console.log(`Playwright version (config): ${playwrightPkg.version}`);
 
 export default defineConfig({
   testDir: "./tests",
